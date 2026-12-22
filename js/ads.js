@@ -1,6 +1,5 @@
 // Reklam: kapalı (Ads), web (AdSense H5) ve Android (AdMob) aynı arayüzle
-// AdMob birimleri bu oyun için henüz açılmadı: boşken Android'de reklam çıkmaz
-const AD = { client: 'ca-pub-8397537204121017', rewarded: '', interstitial: '', gapMs: 90000, minRuns: 3 };
+const AD = { client: 'ca-pub-8397537204121017', rewarded: 'ca-app-pub-8397537204121017/9482357780', interstitial: 'ca-app-pub-8397537204121017/4054771289', gapMs: 90000, minRuns: 3 };
 class Ads {
   constructor(sound) { this.sound = sound; this.last = Date.now(); this.runs = 0; }
   async rewarded() { return 'none'; } // 'ok' izlendi · 'no' yarıda bırakıldı · 'none' reklam yok
