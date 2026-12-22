@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zembrum – Wind-up Racers</title><meta name="description" content="Wind-up tin toys race across the rug, the kitchen table and a birthday cake. Hold through a bend to wind the spring, let go to shoot off."><meta name="theme-color" content="#d8402f">
+<link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="cv"></canvas>
+<main id="ui">
+  <section id="menu" class="view" hidden>
+    <header><button id="snd" class="ico" data-do="mute" data-a="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg></button><span class="purse"><i class="nut"></i><b class="nuts"></b></span></header>
+    <h1>Zembrum</h1>
+    <div class="card" id="pickbox"><div class="pick"><button class="ico" data-do="track" data-v="-1" data-a="prev"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button><div class="plan"><canvas id="plan" width="260" height="200"></canvas><i id="medal"></i></div><button class="ico" data-do="track" data-v="1" data-a="nextt"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+      <h2 id="tname" aria-live="polite"></h2><p id="tinfo"></p><div id="dots" aria-hidden="true"></div><button id="play" class="btn" data-do="race" data-t="play"></button><button class="btn alt" data-do="garage" data-t="garage"></button></div>
+    <p class="links"><a href="privacy.html" data-t="privacy"></a><button id="adset" data-do="adset" data-t="adset" hidden></button></p>
+  </section>
+  <section id="hud" class="view" hidden><div class="top"><button class="ico" data-do="hold" data-a="pause"><svg viewBox="0 0 24 24"><path class="fill" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button><div class="stat" dir="ltr"><b id="rank">6</b><small>/6</small></div><div class="stat2"><span><span data-t="lap"></span> <b id="lap" dir="ltr"></b></span><span id="time" dir="ltr"></span><span><i class="nut"></i><b id="got">0</b></span></div><canvas id="mini" width="150" height="150"></canvas></div><p id="shout" role="status"></p><p id="hint" hidden></p></section>
+  <section id="paused" class="view shade" hidden><div class="card"><h2 data-t="pause"></h2><button class="btn" data-do="go" data-t="resume"></button><button class="btn alt" data-do="race" data-t="again"></button><button class="btn alt" data-do="menu" data-t="quit"></button></div></section>
+  <section id="over" class="view shade" hidden><div class="card"><i id="cup"></i><h2 id="why"></h2><p id="otime" dir="ltr"></p><p id="onews"></p><p class="won"><i class="nut"></i><b id="owon"></b></p><button id="twice" class="btn sun" data-do="twice"><span data-t="twice"></span></button><button id="next" class="btn" data-do="next" data-t="next"></button><button id="again" class="btn" data-do="again" data-t="again"></button><button class="btn alt" data-do="menu" data-t="menu"></button></div></section>
+  <section id="garage" class="view page" hidden><header><button class="btn alt small" data-do="menu" data-t="back"></button><span class="purse"><i class="nut"></i><b class="nuts"></b></span></header><h2 data-t="garage"></h2><div id="cars"></div></section>
+  <p id="toast" role="status" hidden></p>
+</main>
+<script src="lang.js"></script><script src="js/core.js"></script><script src="js/art.js"></script><script src="js/store.js"></script><script src="js/audio.js"></script><script src="js/ads.js"></script><script src="js/game.js"></script><script src="js/app.js"></script>
+</body></html>
