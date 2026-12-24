@@ -1,11 +1,11 @@
 // Yarış kuralları: çizimden bağımsız (tools/bot.js Node'da ölçer)
 const TRACKS = [ // köşeler ızgara birimiyle; her köşe R yarıçaplı virajdır. ice: zemin kaygan
-  { id: 'rug', p: '0,0 5,0 5,3 3,3 3,2 2,2 2,3 0,3', laps: 3, rival: 0.77 },
-  { id: 'kitchen', p: '0,0 3,0 3,1 5,1 5,4 3,4 3,3 1,3 1,2 0,2', laps: 3, rival: 0.835 },
-  { id: 'garden', p: '3,0 6,0 6,3 4,3 4,4 1,4 1,3 0,3 0,0 2,0 2,2 3,2', laps: 3, rival: 0.875 },
-  { id: 'beach', p: '1,0 4,0 6,2 6,4 4,4 4,2 3,2 3,4 1,4 0,3 0,1', laps: 3, rival: 0.9 },
-  { id: 'cake', p: '0,0 4,0 4,1 2,1 2,2 5,2 5,0 7,0 7,3 4,3 4,4 0,4', laps: 2, rival: 0.9, ice: 0.62 },
-  { id: 'desk', p: '0,0 3,0 3,2 4,2 4,0 6,0 7,1 7,4 5,4 5,3 3,3 3,4 1,4 1,2 0,2', laps: 2, rival: 0.905 },
+  { id: 'rug', p: '0,0 5,0 5,3 3,3 3,2 2,2 2,3 0,3', laps: 3, rival: 0.72 },
+  { id: 'kitchen', p: '0,0 3,0 3,1 5,1 5,4 3,4 3,3 1,3 1,2 0,2', laps: 3, rival: 0.755 },
+  { id: 'garden', p: '3,0 6,0 6,3 4,3 4,4 1,4 1,3 0,3 0,0 2,0 2,2 3,2', laps: 3, rival: 0.775 },
+  { id: 'beach', p: '1,0 4,0 6,2 6,4 4,4 4,2 3,2 3,4 1,4 0,3 0,1', laps: 3, rival: 0.825 },
+  { id: 'cake', p: '0,0 4,0 4,1 2,1 2,2 5,2 5,0 7,0 7,3 4,3 4,4 0,4', laps: 2, rival: 0.83, ice: 0.62 },
+  { id: 'desk', p: '0,0 3,0 3,2 4,2 4,0 6,0 7,1 7,4 5,4 5,3 3,3 3,4 1,4 1,2 0,2', laps: 2, rival: 0.825 },
 ];
 const GRID = 430, R = 190, HALF = 118, TOP = 430, RIVALS = 5, WIND = [0.35, 0.7, 1.1], BURST = [0.35, 0.75, 1.3];
 const turn = a => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -40,7 +40,7 @@ class Car {
     // viraj tutuldukça zemberek kurulur, bırakınca boşalır
     if (drift && !this.out) this.wind = Math.min(1.3, this.wind + dt); else if (!drift && this.wind) { const t = this.tier; if (t && this.spin <= 0) { this.boost = Math.max(this.boost, BURST[t - 1]); ev.burst = t; } this.wind = 0; }
     this.boost = Math.max(0, this.boost - dt); this.slow = Math.max(0, this.slow - dt);
-    let top = TOP * pace * (this.boost ? 1.38 : 1) * (this.out ? 0.52 : 1) * (this.slow ? 0.55 : 1) * (this.spin > 0 ? 0.3 : 1) * (drift ? 0.95 : 1);
+    let top = TOP * pace * (this.boost ? 1.38 : 1) * (this.out ? 0.6 : 1) * (this.slow ? 0.55 : 1) * (this.spin > 0 ? 0.3 : 1) * (drift ? 0.95 : 1);
     f += (top - f) * (1 - Math.exp(-(f > top ? 2.6 : this.boost ? 4.5 : 1.7) * dt)); l *= Math.exp(-(drift ? 3 : 7) * ice * dt);
     this.vx = f * fx - l * fy; this.vy = f * fy + l * fx; this.x += this.vx * dt; this.y += this.vy * dt; this.slip = l;
     this.i = tr.near(this); const p = tr.at(this.i), side = -(this.x - p.x) * p.ty + (this.y - p.y) * p.tx; this.side = side; this.out = Math.abs(side) > HALF;
@@ -71,7 +71,7 @@ class Race {
       const me = c === this.me, gap = (this.me.i - c.i) * this.track.step, pace = me && !c.done ? 1 : c.done ? 0.7 : c.skill * (1 + clamp(gap / 9000, -0.05, 0.05)); // arkada kalan biraz hızlanır, öndeki yavaşlar
       const lap = c.lap, e = c.drive(dt, me && !c.done && !this.auto ? steer : c.brain(dt), pace); if (me) { if (e.burst) this.ev.push('burst' + e.burst); if (e.bump) this.ev.push('bump'); if (c.lap > lap && c.lap > 1 && c.lap <= this.laps) this.ev.push('lap'); }
       if (!c.done && c.i >= this.track.n * this.laps) { c.done = this.time; this.order.push(c); if (me) { this.over = true; this.ev.push('end'); } }
-      this.things.forEach(t => { if (t.gone > 0 || (c.x - t.x) ** 2 + (c.y - t.y) ** 2 > (t.kind === 'syrup' ? 1900 : 1400)) return; if (t.kind === 'nut') { if (!me) return; c.got++; t.gone = 1e9; } else if (t.kind === 'key') { c.boost = Math.max(c.boost, 1.1); t.gone = 5; } else if (t.kind === 'syrup') { c.slow = 0.8; if (!me) return; t.gone = 0.8; } else { if (c.boost || c.spin > 0) { t.gone = 6; return me && this.ev.push('pop'); } c.spin = me ? 0.65 : 0.4; t.gone = 6; } if (me) this.ev.push(t.kind); });
+      this.things.forEach(t => { if (t.gone > 0 || (c.x - t.x) ** 2 + (c.y - t.y) ** 2 > (t.kind === 'syrup' ? 1900 : 1400)) return; if (t.kind === 'nut') { if (!me) return; c.got++; t.gone = 1e9; } else if (t.kind === 'key') { c.boost = Math.max(c.boost, 1.1); t.gone = 5; } else if (t.kind === 'syrup') { c.slow = 0.8; if (!me) return; t.gone = 0.8; } else { if (c.boost || c.spin > 0) { t.gone = 6; return me && this.ev.push('pop'); } c.spin = me ? 0.5 : 0.4; t.gone = 6; } if (me) this.ev.push(t.kind); });
     });
     this.things.forEach(t => { t.gone = Math.max(0, t.gone - dt); });
     for (let a = 0; a < this.cars.length; a++) for (let b = a + 1; b < this.cars.length; b++) { const p = this.cars[a], q = this.cars[b], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1, o = 46 - d; if (o <= 0) continue; const nx = dx / d, ny = dy / d, rel = (q.vx - p.vx) * nx + (q.vy - p.vy) * ny; p.x -= nx * o / 2; p.y -= ny * o / 2; q.x += nx * o / 2; q.y += ny * o / 2; if (rel < 0) { p.vx += nx * rel * 0.6; p.vy += ny * rel * 0.6; q.vx -= nx * rel * 0.6; q.vy -= ny * rel * 0.6; if (rel < -70 && (p === this.me || q === this.me)) this.ev.push('hit'); } }
